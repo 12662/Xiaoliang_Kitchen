@@ -1,3 +1,12 @@
+<template name="editableChips">
+  <view wx:for="{{labels}}" wx:key="*this" class="chip editable-chip">
+    <view class="editable-chip-name" data-section="{{section}}" data-name="{{item}}" bindtap="onEditLabel" hover-class="tap" hover-stay-time="100">{{item}}</view>
+    <view class="editable-chip-delete" data-section="{{section}}" data-name="{{item}}" bindtap="onDeleteLabel"
+          role="button" aria-label="删除{{item}}" hover-class="tap" hover-stay-time="100">×</view>
+  </view>
+  <view class="chip add" data-section="{{section}}" bindtap="onEditLabel">＋ {{section === 'flavor' ? '口味' : '名字'}}</view>
+</template>
+
 <view wx:if="{{ready && !items.length}}" class="empty">
   <image class="empty-img" src="/images/empty/basket.png" />
   <view class="empty-title">还没点菜</view>
@@ -41,8 +50,14 @@
   </view>
 
   <view class="card">
-    <view class="c-label">口味备注</view>
-    <view class="chips">
+    <view class="c-head">
+      <text class="c-label">口味备注</text>
+      <text class="c-link hit" data-section="flavor" bindtap="onManageLabels">{{managing === 'flavor' ? '完成' : '管理'}}</text>
+    </view>
+    <view wx:if="{{managing === 'flavor'}}" class="chips">
+      <template is="editableChips" data="{{section: 'flavor', labels: managedLabels}}" />
+    </view>
+    <view wx:else class="chips">
       <view wx:for="{{flavorChips}}" wx:key="name" class="chip {{item.on ? 'on' : ''}}" data-name="{{item.name}}" bindtap="onToggleFlavor" hover-class="tap" hover-stay-time="100">{{item.name}}</view>
       <!-- 自己加口味：「＋ 口味」点一下变成输入框，写完点键盘上的「完成」（点别处也算） -->
       <input wx:if="{{addingFlavor}}" class="chip chip-input" focus="{{addingFlavor}}" maxlength="10"
@@ -56,16 +71,28 @@
 
   <view class="card">
     <view class="c-person">
-      <view class="c-label">谁点的</view>
-      <view class="chips">
+      <view class="c-head">
+        <text class="c-label">谁点的</text>
+        <text class="c-link hit" data-section="orderedBy" bindtap="onManageLabels">{{managing === 'orderedBy' ? '完成' : '管理'}}</text>
+      </view>
+      <view wx:if="{{managing === 'orderedBy'}}" class="chips">
+        <template is="editableChips" data="{{section: 'orderedBy', labels: managedLabels}}" />
+      </view>
+      <view wx:else class="chips">
         <view wx:for="{{names}}" wx:key="*this" class="chip {{form.orderedBy === item ? 'on' : ''}}"
               data-field="orderedBy" data-name="{{item}}" bindtap="onPickName" hover-class="tap" hover-stay-time="100">{{item}}</view>
         <view class="chip add" data-field="orderedBy" bindtap="onAddName" hover-class="tap" hover-stay-time="100">{{names.length ? '＋' : '＋ 写名字'}}</view>
       </view>
     </view>
     <view class="c-person">
-      <view class="c-label">谁掌勺</view>
-      <view class="chips">
+      <view class="c-head">
+        <text class="c-label">谁掌勺</text>
+        <text class="c-link hit" data-section="cook" bindtap="onManageLabels">{{managing === 'cook' ? '完成' : '管理'}}</text>
+      </view>
+      <view wx:if="{{managing === 'cook'}}" class="chips">
+        <template is="editableChips" data="{{section: 'cook', labels: managedLabels}}" />
+      </view>
+      <view wx:else class="chips">
         <view wx:for="{{names}}" wx:key="*this" class="chip {{form.cook === item ? 'on' : ''}}"
               data-field="cook" data-name="{{item}}" bindtap="onPickName" hover-class="tap" hover-stay-time="100">{{item}}</view>
         <view class="chip add" data-field="cook" bindtap="onAddName" hover-class="tap" hover-stay-time="100">{{names.length ? '＋' : '＋ 写名字'}}</view>

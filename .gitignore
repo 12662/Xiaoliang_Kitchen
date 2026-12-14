@@ -20,3 +20,4 @@ project.private.config.json
 # 自己生成的导入文件：里面是整本菜谱和照片（照片原图放在 design/dishes）
 imports/
 package-lock.json
+.vscode/settings.json

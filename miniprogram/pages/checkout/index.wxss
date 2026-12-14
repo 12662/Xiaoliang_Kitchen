@@ -125,6 +125,32 @@
   margin-top: 12rpx;
 }
 
+.editable-chip {
+  display: flex;
+  align-items: center;
+  padding: 0 6rpx 0 0;
+}
+
+.editable-chip-name,
+.editable-chip-delete {
+  display: flex;
+  align-items: center;
+  min-height: 56rpx;
+}
+
+.editable-chip-name {
+  padding: 0 8rpx 0 20rpx;
+}
+
+.editable-chip-delete {
+  justify-content: center;
+  min-width: 42rpx;
+  color: var(--danger);
+  padding-bottom: 2rpx;
+  font-size: 32rpx;
+  line-height: 1;
+}
+
 .cancel-row {
   padding: 12rpx 0 24rpx;
   text-align: center;

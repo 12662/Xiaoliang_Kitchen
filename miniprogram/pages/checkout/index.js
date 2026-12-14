@@ -15,6 +15,8 @@ const { MEALS, FLAVORS, mealByTime, dateText, slowestText, orderNoText, recentNa
 const ORDER_NAME_KEY = "order_name"; // 这台手机上次写的点菜人
 const COOK_NAME_KEY = "cook_name"; // 这台手机上次写的掌勺（打卡页、开饭页也用）
 const FLAVOR_KEY = "custom_flavors"; // 自己加过的口味，下次直接点
+const FLAVOR_LABELS_KEY = "checkout_flavor_labels";
+const PEOPLE_LABELS_KEY = "checkout_people_labels";
 
 // 点的一道菜（只能看）：缩略图、名字、用时、份数
 function rowOf({ dish, qty }) {
@@ -45,6 +47,8 @@ Page({
     flavorChips: [], // [{ name, on }]
     addingFlavor: false, // 正在写自己加的口味（「＋ 口味」变成了输入框）
     names: [], // 以前写过的名字、这本里大家的名字，点一下就行
+    managing: "",
+    managedLabels: [],
     broken: {}, // 加载失败的照片
   },
 
@@ -92,23 +96,101 @@ Page({
     }
     const basket = planService.getBasket();
     this.bookId = bookService.currentId();
+    this.suggestedNames = bookService.memberNames().concat(logs.map((l) => l.cook));
     this.basket = basket;
     const planned = dishes.filter((d) => basket[d._id]).map((dish) => ({ dish, qty: basket[dish._id] }));
-    const form = this.data.form;
+    let form = this.data.form;
+    const savedNames = storage.get(this.labelKey("people"));
+    if (!this.data.editing && Array.isArray(savedNames)) {
+      form = {
+        ...form,
+        orderedBy: savedNames.includes(form.orderedBy) ? form.orderedBy : "",
+        cook: savedNames.includes(form.cook) ? form.cook : "",
+      };
+    }
     this.setData({
       ready: true,
+      form,
       items: planned.map(rowOf),
       count: planned.reduce((sum, p) => sum + p.qty, 0),
       slowText: slowestText(planned),
-      names: recentNames(
-        [form.orderedBy, form.cook, storage.get(ORDER_NAME_KEY), storage.get(COOK_NAME_KEY)].concat(bookService.memberNames(), logs.map((l) => l.cook))
-      ),
+      names: this.peopleChips(form),
     });
   },
 
   flavorChips(selected) {
-    const custom = storage.get(FLAVOR_KEY) || [];
-    return recentNames(FLAVORS.concat(custom, selected), 20).map((name) => ({ name, on: selected.indexOf(name) >= 0 }));
+    return recentNames(this.labelsFor("flavor").concat(selected), Infinity)
+      .map((name) => ({ name, on: selected.includes(name) }));
+  },
+
+  peopleChips(form) {
+    return recentNames([form.orderedBy, form.cook].concat(this.labelsFor("people")), Infinity);
+  },
+
+  labelKey(kind) {
+    return kind === "flavor" ? FLAVOR_LABELS_KEY : `${PEOPLE_LABELS_KEY}@${this.bookId}`;
+  },
+
+  labelsFor(kind) {
+    const saved = storage.get(this.labelKey(kind));
+    if (Array.isArray(saved)) return saved;
+    if (kind === "flavor") return recentNames(FLAVORS.concat(storage.get(FLAVOR_KEY) || []), Infinity);
+    return recentNames([storage.get(ORDER_NAME_KEY), storage.get(COOK_NAME_KEY)].concat(this.suggestedNames || []));
+  },
+
+  onManageLabels(e) {
+    const { section } = e.currentTarget.dataset;
+    const managing = this.data.managing === section ? "" : section;
+    const kind = section === "flavor" ? "flavor" : "people";
+    this.setData({ managing, managedLabels: managing ? this.labelsFor(kind) : [] });
+  },
+
+  async onEditLabel(e) {
+    const { section, name } = e.currentTarget.dataset;
+    const kind = section === "flavor" ? "flavor" : "people";
+    const label = kind === "flavor" ? "口味" : "名字";
+    const value = await ui.prompt({ title: `${name ? "修改" : "新增"}${label}`, placeholder: `填写${label}`, value: name });
+    if (!value || value === name) return;
+    if (value.length > 10) return ui.toast("最多 10 个字");
+    const labels = this.labelsFor(kind);
+    if (labels.includes(value)) return ui.toast("这个标签已存在");
+    const next = name ? labels.map((item) => item === name ? value : item) : labels.concat(value);
+    this.saveLabels(kind, next, name, value);
+  },
+
+  async onDeleteLabel(e) {
+    const { section, name } = e.currentTarget.dataset;
+    const kind = section === "flavor" ? "flavor" : "people";
+    const ok = await ui.confirm({ title: `删除「${name}」？`, confirmText: "删除", danger: true });
+    if (!ok) return;
+    this.saveLabels(kind, this.labelsFor(kind).filter((item) => item !== name), name, "");
+  },
+
+  saveLabels(kind, labels, previous, replacement) {
+    try {
+      storage.set(this.labelKey(kind), labels);
+    } catch (err) {
+      ui.toast("标签没保存，请重试");
+      return false;
+    }
+    const form = { ...this.data.form };
+    if (previous) {
+      if (kind === "flavor") {
+        form.flavors = recentNames(form.flavors.map((name) => name === previous ? replacement : name), Infinity);
+      } else {
+        if (form.orderedBy === previous) form.orderedBy = replacement;
+        if (form.cook === previous) form.cook = replacement;
+      }
+    }
+    const { managing } = this.data;
+    const managerKind = managing === "flavor" ? "flavor" : "people";
+    this.setData({
+      form,
+      flavorChips: this.flavorChips(form.flavors),
+      names: this.peopleChips(form),
+      ...(managing && managerKind === kind ? { managedLabels: labels } : {}),
+    });
+    return true;
   },
 
   // ---------- 哪天、哪一顿 ----------
@@ -151,10 +233,8 @@ Page({
   },
 
   addFlavor(name) {
-    const custom = recentNames([name].concat(storage.get(FLAVOR_KEY) || []), 6).filter((n) => FLAVORS.indexOf(n) < 0);
-    try {
-      storage.set(FLAVOR_KEY, custom);
-    } catch (err) {}
+    const labels = this.labelsFor("flavor");
+    if (!labels.includes(name) && !this.saveLabels("flavor", labels.concat(name))) return;
     const flavors = this.data.form.flavors.indexOf(name) >= 0 ? this.data.form.flavors : this.data.form.flavors.concat(name);
     this.setData({ "form.flavors": flavors, flavorChips: this.flavorChips(flavors) });
   },
@@ -179,7 +259,10 @@ Page({
       ui.toast("最多 10 个字");
       return;
     }
-    this.setData({ [`form.${field}`]: name, names: recentNames([name].concat(this.data.names)) });
+    const labels = this.labelsFor("people");
+    if (!labels.includes(name) && !this.saveLabels("people", labels.concat(name))) return;
+    const form = { ...this.data.form, [field]: name };
+    this.setData({ form, names: this.peopleChips(form) });
   },
 
   // ---------- 确认 ----------
