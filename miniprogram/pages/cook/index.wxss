@@ -1,3 +1,5 @@
+@import "../../templates/recipe-steps.wxss";
+
 /* 上面（一起做的标签、第几步）+ 中间（滑动区 / 备菜）+ 下面按钮，正好铺满一屏 */
 .cook {
   display: flex;
@@ -74,12 +76,17 @@
 }
 
 .top-btns {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
+  gap: 12rpx;
+}
+
+.top-btns .pill {
+  padding: 0 18rpx;
 }
 
 .serve-btn {
-  margin-left: 16rpx;
   border-color: var(--pan);
   background: var(--pan);
   color: #fff;
@@ -518,4 +525,30 @@
 
 .sheet-close {
   margin-top: 28rpx;
+}
+
+.overview-sheet {
+  padding-top: 0;
+}
+
+.overview-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 28rpx 0 16rpx;
+  background: #fff;
+}
+
+.overview-head .sheet-title {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.overview-head .pill {
+  flex-shrink: 0;
 }

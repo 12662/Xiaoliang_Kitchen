@@ -10,6 +10,7 @@ const ui = require("../../utils/ui");
 const { closeSheet } = require("../../utils/sheet");
 const { playDing } = require("../../utils/sound");
 const { shortName, cookOrder, waitSteps, prepGroups, ingredientGroups } = require("../../utils/cook");
+const { formatSeconds } = require("../../utils/dish");
 
 const PREP = "prep"; // 「备菜」标签
 const pad = (n) => (n < 10 ? `0${n}` : String(n));
@@ -75,6 +76,9 @@ Page({
     running: [], // 正在走的计时，显示在上面：[{ key, label }]
     showIngredients: false,
     ingClosing: false, // 原料面板正在收起来（播动画）
+    showOverview: false,
+    overviewClosing: false,
+    overviewSteps: [],
     notFound: false,
     emptyText: "",
     emptyDesc: "",
@@ -284,6 +288,7 @@ Page({
       prep,
       startText: next ? `开始做：${shortName(this.entries[next].dish.name)}` : "都做好了，开饭",
       showIngredients: false,
+      showOverview: false,
     });
     this.renderTabs();
   },
@@ -305,6 +310,7 @@ Page({
           dishDone: !!this.done[id],
           nextText: this.soloId ? "" : next ? `下一道：${this.entries[next].dish.name}` : "这是最后一道了，做好就开饭",
           showIngredients: false,
+          showOverview: false,
         },
         this.pageOf(this.pos[id] || 0, dish.steps.length)
       )
@@ -366,6 +372,20 @@ Page({
   onToggleIngredients() {
     if (this.data.showIngredients) closeSheet(this, "ingClosing", () => this.setData({ showIngredients: false }));
     else this.setData({ showIngredients: true });
+  },
+
+  onToggleOverview() {
+    if (this.data.showOverview) {
+      closeSheet(this, "overviewClosing", () => this.setData({ showOverview: false, overviewSteps: [] }));
+      return;
+    }
+    const entry = this.entries[this.data.tab];
+    if (!entry || this.data.overviewClosing) return;
+    const overviewSteps = this.data.steps.map(({ key, text, image }, index) => {
+      const { timer } = entry.dish.steps[index];
+      return { key, text, image, timerText: timer > 0 ? formatSeconds(timer) : "" };
+    });
+    this.setData({ showOverview: true, overviewSteps });
   },
 
   noop() {},

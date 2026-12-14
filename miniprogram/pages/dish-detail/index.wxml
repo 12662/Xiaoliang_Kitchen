@@ -1,3 +1,5 @@
+<import src="../../templates/recipe-steps.wxml" />
+
 <view wx:if="{{notFound}}" class="empty">
   <image class="empty-img" src="/images/empty/plate.png" />
   <view class="empty-title">这道菜找不到了</view>
@@ -62,14 +64,7 @@
       <view wx:if="{{dish.steps.length}}" class="pill" bindtap="onCookSolo" hover-class="tap" hover-stay-time="100">只做这道</view>
     </view>
     <view wx:if="{{!dish.steps.length}}" class="none">还没写做法</view>
-    <view wx:for="{{dish.steps}}" wx:key="key" class="step">
-      <view class="step-no">{{index + 1}}</view>
-      <view class="step-body">
-        <view wx:if="{{item.text}}" class="step-text">{{item.text}}</view>
-        <cloud-image wx:if="{{item.image}}" class="step-img" src="{{item.image}}" mode="widthFix" />
-        <view wx:if="{{item.timerText}}" class="step-timer"><image class="ic sm" src="/images/icons/timer-wood.png" />计时 {{item.timerText}}</view>
-      </view>
-    </view>
+    <template is="recipeSteps" data="{{steps: dish.steps}}" />
   </view>
 
   <!-- 小贴士 -->

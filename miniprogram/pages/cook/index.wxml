@@ -1,3 +1,5 @@
+<import src="../../templates/recipe-steps.wxml" />
+
 <view wx:if="{{notFound}}" class="empty">
   <image class="empty-img" src="/images/empty/plate.png" />
   <view class="empty-title">{{emptyText}}</view>
@@ -17,6 +19,7 @@
     <view class="top-row">
       <text class="step-label">{{tab === 'prep' ? '先备菜' : stepLabel}}</text>
       <view class="top-btns">
+        <view wx:if="{{tab !== 'prep'}}" class="pill ing-btn" bindtap="onToggleOverview" hover-class="tap" hover-stay-time="100"><image class="ic sm" src="/images/icons/orders.png" />总览</view>
         <view wx:if="{{tab !== 'prep'}}" class="pill ing-btn" bindtap="onToggleIngredients" hover-class="tap" hover-stay-time="100"><image class="ic sm" src="/images/icons/list-wood.png" />看原料</view>
         <view class="pill serve-btn" bindtap="onServe" hover-class="tap" hover-stay-time="100">{{solo ? '记一笔' : '开饭'}}</view>
       </view>
@@ -111,6 +114,17 @@
       <view wx:elif="{{!dishDone}}" class="nav-btn main" bindtap="onDishDone" hover-class="tap" hover-stay-time="100">{{dish.qty > 1 ? '做好了 ' + dish.qty + ' 份' : '这道做好了'}}</view>
       <view wx:else class="nav-btn main" bindtap="onServe" hover-class="tap" hover-stay-time="100">{{solo ? '记一笔' : '开饭'}}</view>
     </block>
+  </view>
+
+  <view wx:if="{{showOverview}}" class="sheet-mask {{overviewClosing ? 'closing' : ''}}" bindtap="onToggleOverview">
+    <view class="sheet overview-sheet" catchtap="noop">
+      <view class="overview-head">
+        <text class="sheet-title">{{dish.name}} · 做法{{total ? ' · ' + total + ' 步' : ''}}</text>
+        <view class="pill" bindtap="onToggleOverview" hover-class="tap" hover-stay-time="100">收起</view>
+      </view>
+      <view wx:if="{{!total}}" class="sheet-none">还没写做法</view>
+      <template is="recipeSteps" data="{{steps: overviewSteps}}" />
+    </view>
   </view>
 
   <!-- 原料清单（从下面弹出来，用量按份数算好了） -->

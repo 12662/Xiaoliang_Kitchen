@@ -1,0 +1,10 @@
+<template name="recipeSteps">
+  <view wx:for="{{steps}}" wx:key="key" class="recipe-step">
+    <view class="recipe-step-no">{{index + 1}}</view>
+    <view class="recipe-step-body">
+      <view wx:if="{{item.text}}" class="recipe-step-text">{{item.text}}</view>
+      <cloud-image wx:if="{{item.image}}" class="recipe-step-img" src="{{item.image}}" mode="widthFix" />
+      <view wx:if="{{item.timerText}}" class="recipe-step-timer"><image class="ic sm" src="/images/icons/timer-wood.png" />计时 {{item.timerText}}</view>
+    </view>
+  </view>
+</template>
