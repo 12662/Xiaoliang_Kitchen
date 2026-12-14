@@ -27,14 +27,14 @@
     <view wx:if="{{tab !== 'prep'}}" class="bar"><view class="bar-fill" style="width: {{progress}}%"></view></view>
   </view>
 
-  <view class="stage">
-    <!-- 正在走的计时（写着是哪道菜），点一下跳到那一步 -->
-    <view wx:if="{{running.length}}" class="running">
-      <view wx:for="{{running}}" wx:key="key" class="running-chip" data-key="{{item.key}}" bindtap="onJumpStep" hover-class="tap" hover-stay-time="100">
-        <image class="ic sm" src="/images/icons/timer-white.png" />{{item.label}}
-      </view>
+  <!-- 正在走的计时（写着是哪道菜），点一下跳到那一步 -->
+  <view wx:if="{{running.length}}" class="running-timers">
+    <view wx:for="{{running}}" wx:key="key" class="running-chip" data-key="{{item.key}}" bindtap="onJumpStep" hover-class="tap" hover-stay-time="100">
+      <image class="ic sm" src="/images/icons/timer-white.png" />{{item.label}}
     </view>
+  </view>
 
+  <view class="stage">
     <!-- 备菜：要提前做的、建议顺序、备菜清单 -->
     <scroll-view wx:if="{{tab === 'prep'}}" scroll-y class="prep-page">
       <view wx:if="{{waits.length}}" class="prep-card warn">

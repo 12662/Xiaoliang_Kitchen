@@ -120,15 +120,15 @@
   min-height: 0;
 }
 
-/* 正在走的计时，浮在滑动区上面 */
-.running {
-  position: absolute;
-  top: 12rpx;
-  right: 24rpx;
-  left: 24rpx;
-  z-index: 2;
+/* 正在走的计时，排在步骤区上方 */
+.running-timers {
+  flex-shrink: 0;
   display: flex;
   flex-wrap: wrap;
+  align-content: flex-start;
+  max-height: 132rpx;
+  padding: 12rpx 24rpx 0;
+  overflow-y: auto;
 }
 
 .running-chip {
@@ -153,6 +153,10 @@
   box-sizing: border-box;
   height: 100%;
   padding: 72rpx 48rpx 40rpx;
+}
+
+.running-timers + .stage .page {
+  padding-top: 16rpx;
 }
 
 .step-no {
@@ -275,11 +279,6 @@
 
 .prep-card:last-child {
   margin-bottom: 32rpx;
-}
-
-/* 有计时在走：第一张卡片往下让一让，不被计时盖住 */
-.running + .prep-page .prep-card:first-child {
-  margin-top: 96rpx;
 }
 
 .prep-card.warn {
