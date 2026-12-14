@@ -534,20 +534,10 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16rpx;
   padding: 28rpx 0 16rpx;
   background: #fff;
 }
 
 .overview-head .sheet-title {
-  min-width: 0;
-  margin: 0;
   overflow-wrap: anywhere;
-}
-
-.overview-head .pill {
-  flex-shrink: 0;
 }
