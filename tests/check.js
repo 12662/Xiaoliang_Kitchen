@@ -658,6 +658,12 @@ function launchApp(user) {
   Object.keys(require.cache).forEach((k) => {
     if (k.startsWith(root)) delete require.cache[k];
   });
+  const configPath = path.join(root, "config.js");
+  const configModule = new Module(configPath, module);
+  configModule.filename = configPath;
+  configModule.loaded = true;
+  configModule.exports = { ENV_ID: "" };
+  require.cache[configPath] = configModule;
   cloudInits = 0;
   require(path.join(root, "app.js"));
   appCfg.onLaunch();
